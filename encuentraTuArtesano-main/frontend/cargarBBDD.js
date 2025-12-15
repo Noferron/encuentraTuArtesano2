@@ -1,0 +1,268 @@
+const URL_API = "http://localhost:3000/api";
+
+//------------Obtener token---------------------------
+function obtenerToken() {
+    // Intenta recuperar el token de localStorage.
+    return localStorage.getItem('token');
+}
+
+//-----------------------------------Funciones con método POST-----------------------------------------------------------
+
+async function cargarDatos(nombre, descripcion, imagenUrl, categoria, precio, stock, comprarUrl, activo,artesanoId){
+    try{
+        const respuesta = await fetch (`${URL_API}/productos`,{
+            method: 'POST',
+            headers: {'Content-Type':'application/json'},
+            body: JSON.stringify({nombre, descripcion, imagenUrl, categoria, precio, stock, comprarUrl, activo, artesanoId})
+        });
+
+        const datos= await respuesta.json();
+        console.log("Respuesta productos:", respuesta.status, datos);
+
+        if(respuesta.ok){
+            
+            alert(`Producto creado, ${datos.productoId}`);
+        }
+        else{
+            alert(datos.message || "Error al crear producto, fallo de comunicación del front y el backend");
+        }
+    }catch (error){
+        console.error("Error al guardar los datos", error);
+        alert("Error al guardar el producto");
+    }
+}
+
+// Crear presentacion
+
+async function crearPresentacion(nombre,descripcion,localizacion,categoria,instagramUrl,tiendaUrl,facebookUrl,comentariosUrl,logoUrl, activo,artesanoId){
+    try{
+        const respuesta = await fetch (`${URL_API}/artesanos`,{
+            method: 'POST',
+            headers: {'Content-Type':'application/json'},
+            body: JSON.stringify({nombre,descripcion,localizacion,categoria,instagramUrl,tiendaUrl,facebookUrl,comentariosUrl,logoUrl, activo,artesanoId})
+        });
+
+        const datos= await respuesta.json();
+        console.log("Presentación creada:", respuesta.status, datos);
+
+        if(respuesta.ok){
+            
+            alert(`🎉Presentación creada, ${datos.artesanoId}`);
+        }
+        else{
+            alert(datos.message || "❌ Error al crear presentación, fallo de comunicación del front y el backend");
+        }
+    }catch (error){
+        console.error("❌ Error al guardar los datos", error);
+        alert("❌ Error al guardar el producto");
+    }
+}
+
+function crearProducto(){
+    const formulario = document.getElementById("formulario");
+
+
+    formulario.addEventListener("submit", async (e)=>{ 
+        e.preventDefault();
+        const nombre = document.getElementById("nombre").value;
+        const descripcion = document.getElementById("descripcion").value;
+        const imagenUrl = document.getElementById("imagen_url").value;
+        const categoria = document.getElementById("categoria").value;
+        const precio = document.getElementById("precio").value;
+        const stock = document.getElementById("stock").value;
+        const comprarUrl = document.getElementById("comprar_url").value;
+        const activo = document.getElementById("activo").checked? 1 : 0;
+        
+        const user = JSON.parse(localStorage.getItem("user"));
+        const artesanoId = user?.id;
+
+
+        await cargarDatos(nombre,descripcion,imagenUrl,categoria,precio,stock,comprarUrl,activo,artesanoId);
+        formulario.reset();
+    })
+}
+
+function formularioPresentacion(){
+
+    
+    const formularioP = document.getElementById("formularioPresentacion");
+
+
+    formularioP.addEventListener("submit", async (e)=>{ 
+        e.preventDefault();
+        const nombre = document.getElementById("nombreP").value;
+        const descripcion = document.getElementById("descripcionP").value;
+        const categoria = document.getElementById("categoriaP").value;
+        const localizacion = document.getElementById("localizacion").value;
+        const instagramUrl = document.getElementById("instagram_url").value;
+        const tiendaUrl = document.getElementById("tienda_url").value;
+        const facebookUrl = document.getElementById("facebook_url").value;
+        const comentariosUrl = document.getElementById("comentarios_url").value;
+        const logoUrl = document.getElementById("logo_url").value;
+        const activo = document.getElementById("activoP").checked? 1 : 0;
+        
+        const user = JSON.parse(localStorage.getItem("user"));
+        const artesanoId = user?.id;
+
+
+       
+        const datosEnvio = { nombre, descripcion, localizacion, categoria, instagramUrl, tiendaUrl, facebookUrl, comentariosUrl, logoUrl, activo, artesanoId };
+
+        if(idEditando){
+            await actualizarPresentacion(idEditando,datosEnvio);
+            idEditando=null;
+        }
+        else{
+            await crearPresentacion(nombre,descripcion,localizacion,categoria,instagramUrl,tiendaUrl,facebookUrl,comentariosUrl,logoUrl, activo,artesanoId)
+        }
+        console.log({nombre,descripcion,localizacion,categoria,instagramUrl,tiendaUrl,facebookUrl,comentariosUrl,logoUrl, activo,artesanoId});
+        cargarArtesanos();
+        formularioP.reset();
+    })
+}
+
+//---------------------------------------------Funciones con método PUT---------------------------------------------
+const nombreP = document.getElementById("nombreP");
+const descripcionP = document.getElementById("descripcionP");
+const categoriaP = document.getElementById("categoriaP");
+const localizacion = document.getElementById("localizacion");
+const instagramUrl = document.getElementById("instagram_url");
+const tiendaUrl = document.getElementById("tienda_url");
+const facebookUrl = document.getElementById("facebook_url");
+const comentariosUrl = document.getElementById("comentarios_url");
+const logoUrl = document.getElementById("logo_url");
+const activoP = document.getElementById("activoP");
+
+let idEditando = null;
+
+function editandoPresentacion (elementoBoton){
+  const datos = elementoBoton.dataset;
+  console.log("Dataset del botón:", datos); // útil para verificar
+
+  nombreP.value        = datos.nombrevalor || "";
+  descripcionP.value   = datos.descripcionvalor || "";
+  categoriaP.value     = datos.categoriavalor || "";
+  localizacion.value   = datos.localizacionvalor || "";
+  instagramUrl.value   = datos.instagramurlvalor || "";
+  tiendaUrl.value      = datos.tiendaurlvalor || "";
+  facebookUrl.value    = datos.facebookurlvalor || "";
+  comentariosUrl.value = datos.comentariosurlvalor || "";
+  logoUrl.value        = datos.logourlvalor || "";
+
+  // activovalor llega como "true"/"false" (string). Convierte a booleano:
+  activoP.checked = datos.activovalor === "true" || datos.activovalor === "1";
+
+  // Asigna el id correcto:
+  idEditando = Number(datos.idvalor);
+
+        document.getElementById("formularioPresentacion").scrollIntoView({ behavior: 'smooth' });
+}
+
+async function actualizarPresentacion(id, datosActualizados) {
+    try {
+        const respuesta = await fetch(`${URL_API}/artesanos/${id}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(datosActualizados)
+        });
+
+        const data = await respuesta.json();
+        console.log(data);
+        
+
+        if (respuesta.ok) {
+            alert("Presentación actualizada correctamente");
+            cargarArtesanos(); // **AÑADIDO: Recarga la lista**
+        } else {
+            alert("Error al actualizar presentación");
+        }
+    } catch (error) {
+        console.error(error);
+        alert("Error de conexión");
+    }
+}
+
+
+//--------------------Mostrar los datos y cómo se ven-------------------------------
+async function cargarArtesanos() {
+    const user = JSON.parse(localStorage.getItem("user"));
+    const artesanoId = user?.id;
+    console.log(artesanoId)
+    try{
+        //Traemos los datos del back
+        const respuesta = await fetch (`${URL_API}/artesanos`);
+        //Convertimos la respuesta a JSON
+        const datos = await respuesta.json();
+        //Verificamos si fue exitosa la petición
+        if(respuesta.ok){
+            mostrarArtesanos(datos.data);
+        }
+        else{
+            console.error ("Error al cargar artesanos");
+        }
+    } catch (error){
+        console.error("Error de conexión:",error);
+        document.getElementById("artesanos").innerHTML = "<p>Error al conectar con la API.</p>";
+    }
+}
+
+// Función para mostrar los productos 
+
+async function mostrarArtesanos(lista){
+    const contenedor = document.getElementById("artesanos");
+
+    // Creamos el HTML para cada producto
+    contenedor.innerHTML = lista.map(presentacion=> `
+        <div class="product-card">
+            
+            <h3>${presentacion.nombre} (ID: ${presentacion.id})</h3>
+            
+            <a href="${presentacion.tiendaUrl}"> 
+                <img src="${presentacion.logoUrl}" class="product-image" alt="${presentacion.nombre}">
+            </a>
+            
+            <p><strong>Estado: </strong>
+                <span style="color: ${presentacion.activo ? 'green' : 'red'};">
+                    ${presentacion.activo ? '✅ Activo' : '❌ Inactivo'}
+                </span>
+            </p>
+            
+            <p>${presentacion.descripcion}</p>
+            <p><strong>Localización: </strong>${presentacion.localizacion}</p>
+            <p><strong>Categoría: </strong>${presentacion.categoria}</p>
+            
+            <h4>Enlaces Rápidos:</h4>
+            <div class="enlaces-sociales">
+                ${presentacion.instagramUrl ? `<a href="${presentacion.instagramUrl}"><img class ="logo" src="../assets/intagram.png" title="Instagram"></a>` : ''}
+                ${presentacion.facebookUrl ? `<a href="${presentacion.facebookUrl}"><img class ="logo" src="../assets/facebook.webp" title="Facebook"></a>` : ''}
+                ${presentacion.tiendaUrl ? `<a href="${presentacion.tiendaUrl}" target="_blank">🛒 Tienda</a>` : ''}
+                ${presentacion.comentariosUrl ? `<a href="${presentacion.comentariosUrl}" target="_blank">⭐ Comentarios</a>` : ''}
+            </div>
+            <button 
+                onclick="editandoPresentacion(this)"
+                class="editar"
+                data-idvalor="${presentacion.id}"
+                data-nombrevalor="${presentacion.nombre || ''}"
+                data-descripcionvalor="${presentacion.descripcion || ''}"
+                data-localizacionvalor="${presentacion.localizacion || ''}"
+                data-categoriavalor="${presentacion.categoria || ''}"
+                data-instagramurlvalor="${presentacion.instagramUrl || ''}"
+                data-tiendaurlvalor="${presentacion.tiendaUrl || ''}"
+                data-facebookurlvalor="${presentacion.facebookUrl || ''}"
+                data-comentariosurlvalor="${presentacion.comentariosUrl || ''}"
+                data-logourlvalor="${presentacion.logoUrl || ''}"
+                data-activovalor="${presentacion.activo == 1}"
+                >✏ Editar presentación </button>
+        </div>
+        `).join ('');
+}
+
+
+
+
+document.addEventListener("DOMContentLoaded", () => {
+  crearProducto();
+  cargarArtesanos();
+  formularioPresentacion();
+  
+});
