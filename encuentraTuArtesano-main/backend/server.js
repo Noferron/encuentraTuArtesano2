@@ -6,6 +6,7 @@ import cors from 'cors';
 import artesanosRoutes from './routes/artesano.routes.js';
 import productosRoutes from './routes/producto.routes.js';
 import authRoutes from './routes/auth.routes.js';
+import presentacionesRoutes from './routes/presentaciones.routes.js';
 
 const app = express();
 
@@ -27,8 +28,10 @@ app.get('/', (req, res) => {
 
 //Rutas
 app.use("/api/artesanos",artesanosRoutes);
+app.use("/api/presentaciones", presentacionesRoutes);
 app.use("/api/productos", productosRoutes );
 app.use('/api/auth', authRoutes);
+
 
 
 // Arrancar el servidor

@@ -8,56 +8,59 @@ function obtenerToken() {
 
 //-----------------------------------Funciones con método POST-----------------------------------------------------------
 
+// En cargarBBDD.js
+
 async function cargarDatos(nombre, descripcion, imagenUrl, categoria, precio, stock, comprarUrl, activo,artesanoId){
-    try{
-        const respuesta = await fetch (`${URL_API}/productos`,{
-            method: 'POST',
-            headers: {'Content-Type':'application/json'},
-            body: JSON.stringify({nombre, descripcion, imagenUrl, categoria, precio, stock, comprarUrl, activo, artesanoId})
-        });
-
-        const datos= await respuesta.json();
-        console.log("Respuesta productos:", respuesta.status, datos);
-
-        if(respuesta.ok){
-            
-            alert(`Producto creado, ${datos.productoId}`);
-        }
-        else{
-            alert(datos.message || "Error al crear producto, fallo de comunicación del front y el backend");
-        }
-    }catch (error){
-        console.error("Error al guardar los datos", error);
-        alert("Error al guardar el producto");
+    
+    const token = obtenerToken(); // <-- Obtener el token
+    if (!token) {
+        alert("❌ Error: Necesitas iniciar sesión para crear productos.");
+        return;
     }
+
+    try{
+        const respuesta = await fetch (`${URL_API}/productos`,{
+            method: 'POST',
+            headers: {
+                'Content-Type':'application/json',
+                // 🔑 CLAVE: Añadir el header Authorization con el token.
+                'Authorization': `Bearer ${token}`
+            },
+            body: JSON.stringify({nombre, descripcion, imagenUrl, categoria, precio, stock, comprarUrl, activo, artesanoId})
+        });
+        // ...
+    }catch (error){
+        // ...
+    }
 }
 
 // Crear presentacion
 
+// En cargarBBDD.js
+
 async function crearPresentacion(nombre,descripcion,localizacion,categoria,instagramUrl,tiendaUrl,facebookUrl,comentariosUrl,logoUrl, activo,artesanoId){
-    try{
-        const respuesta = await fetch (`${URL_API}/artesanos`,{
-            method: 'POST',
-            headers: {'Content-Type':'application/json'},
-            body: JSON.stringify({nombre,descripcion,localizacion,categoria,instagramUrl,tiendaUrl,facebookUrl,comentariosUrl,logoUrl, activo,artesanoId})
-        });
-
-        const datos= await respuesta.json();
-        console.log("Presentación creada:", respuesta.status, datos);
-
-        if(respuesta.ok){
-            
-            alert(`🎉Presentación creada, ${datos.artesanoId}`);
-        }
-        else{
-            alert(datos.message || "❌ Error al crear presentación, fallo de comunicación del front y el backend");
-        }
-    }catch (error){
-        console.error("❌ Error al guardar los datos", error);
-        alert("❌ Error al guardar el producto");
+    
+    const token = obtenerToken(); // <-- Obtener el token
+    if (!token) {
+        alert("❌ Error: Necesitas iniciar sesión para crear una presentación.");
+        return; // Detener la función si no hay token
     }
-}
 
+    try{
+        const respuesta = await fetch (`${URL_API}/artesanos`,{
+            method: 'POST',
+            headers: { 
+                'Content-Type':'application/json',
+                // 🔑 CLAVE: Añadir el header Authorization con el token.
+                'Authorization': `Bearer ${token}` 
+            },
+            body: JSON.stringify({nombre,descripcion,localizacion,categoria,instagramUrl,tiendaUrl,facebookUrl,comentariosUrl,logoUrl, activo,artesanoId})
+        });
+        // ... (El resto del código es correcto)
+    }catch (error){
+        // ...
+    }
+}
 function crearProducto(){
     const formulario = document.getElementById("formulario");
 
@@ -116,7 +119,7 @@ function formularioPresentacion(){
             await crearPresentacion(nombre,descripcion,localizacion,categoria,instagramUrl,tiendaUrl,facebookUrl,comentariosUrl,logoUrl, activo,artesanoId)
         }
         console.log({nombre,descripcion,localizacion,categoria,instagramUrl,tiendaUrl,facebookUrl,comentariosUrl,logoUrl, activo,artesanoId});
-        cargarArtesanos();
+        cargarPresentacion(artesanoId);
         formularioP.reset();
     })
 }
@@ -135,7 +138,7 @@ const activoP = document.getElementById("activoP");
 
 let idEditando = null;
 
-function editandoPresentacion (elementoBoton){
+async function editandoPresentacion (elementoBoton){
   const datos = elementoBoton.dataset;
   console.log("Dataset del botón:", datos); // útil para verificar
 
@@ -158,50 +161,59 @@ function editandoPresentacion (elementoBoton){
         document.getElementById("formularioPresentacion").scrollIntoView({ behavior: 'smooth' });
 }
 
+// En cargarBBDD.js
+
 async function actualizarPresentacion(id, datosActualizados) {
+    
+    const token = obtenerToken(); // <-- Obtener el token
+    if (!token) {
+        alert("❌ Error: Necesitas iniciar sesión para actualizar.");
+        return;
+    }
+
+    try {
+        const respuesta = await fetch(`${URL_API}/artesanos/${id}`, {
+            method: "PUT",
+            headers: { 
+                "Content-Type": "application/json",
+                // 🔑 CLAVE: Añadir el header Authorization con el token.
+                'Authorization': `Bearer ${token}` 
+            },
+             body: JSON.stringify(datosActualizados)
+            });
+        // ... (El resto del código es correcto)
+         } catch (error) {
+// ...
+ }
+}
+const user = JSON.parse(localStorage.getItem("user"));
+    const artesanoId = user?.id;
+//--------------------Mostrar los datos y cómo se ven-------------------------------
+async function cargarPresentacion(artesanoId) {
+    const token = obtenerToken();
+    if (!token) {
+        alert("❌ Error: Necesitas iniciar sesión para ver tu presentación.");
+        return;
+    }
     try {
-        const respuesta = await fetch(`${URL_API}/artesanos/${id}`, {
-            method: "PUT",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(datosActualizados)
+        const respuesta = await fetch(`${URL_API}/presentaciones/${artesanoId}`, {
+            method: "GET",
+            headers: { 
+                "Content-Type": "application/json",
+                "Authorization": `Bearer ${token}`
+            }
         });
 
-        const data = await respuesta.json();
-        console.log(data);
-        
+        const datos = await respuesta.json();
 
         if (respuesta.ok) {
-            alert("Presentación actualizada correctamente");
-            cargarArtesanos(); // **AÑADIDO: Recarga la lista**
+            // Aquí ya recibes SOLO la presentación del artesano autenticado
+            mostrarArtesanos(datos.data);
         } else {
-            alert("Error al actualizar presentación");
+            console.error("Error al cargar presentación:", datos.message);
         }
     } catch (error) {
-        console.error(error);
-        alert("Error de conexión");
-    }
-}
-
-
-//--------------------Mostrar los datos y cómo se ven-------------------------------
-async function cargarArtesanos() {
-    const user = JSON.parse(localStorage.getItem("user"));
-    const artesanoId = user?.id;
-    console.log(artesanoId)
-    try{
-        //Traemos los datos del back
-        const respuesta = await fetch (`${URL_API}/artesanos`);
-        //Convertimos la respuesta a JSON
-        const datos = await respuesta.json();
-        //Verificamos si fue exitosa la petición
-        if(respuesta.ok){
-            mostrarArtesanos(datos.data);
-        }
-        else{
-            console.error ("Error al cargar artesanos");
-        }
-    } catch (error){
-        console.error("Error de conexión:",error);
+        console.error("Error de conexión:", error);
         document.getElementById("artesanos").innerHTML = "<p>Error al conectar con la API.</p>";
     }
 }
@@ -239,7 +251,7 @@ async function mostrarArtesanos(lista){
                 ${presentacion.comentariosUrl ? `<a href="${presentacion.comentariosUrl}" target="_blank">⭐ Comentarios</a>` : ''}
             </div>
             <button 
-                onclick="editandoPresentacion(this)"
+                
                 class="editar"
                 data-idvalor="${presentacion.id}"
                 data-nombrevalor="${presentacion.nombre || ''}"
@@ -255,14 +267,18 @@ async function mostrarArtesanos(lista){
                 >✏ Editar presentación </button>
         </div>
         `).join ('');
+
+        document.querySelectorAll(".editar").forEach(boton => {
+    boton.addEventListener("click", () => editandoPresentacion(boton));
+});
 }
 
 
 
 
 document.addEventListener("DOMContentLoaded", () => {
-  crearProducto();
-  cargarArtesanos();
-  formularioPresentacion();
+    
+    crearProducto();
+    formularioPresentacion();
   
 });
