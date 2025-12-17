@@ -104,3 +104,44 @@ input:focus{
 .hidden {
     display: none;
 }
+
+.product-image{
+  max-width: 15vmin;
+  max-height: 15vmin;
+}
+.grid{
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1.25rem;
+  display:flex;
+  flex-direction: column;
+}
+.product-card{
+  background: #ffffff;
+  border-radius: 0.75rem;
+  padding: 0.1rem;
+  box-shadow: 0 4px 10px rgba(15, 23, 42, 0.08);
+  display: flex;
+  flex-direction:column;
+  gap: 0.2rem;
+  
+}
+.logo{
+    max-height: 10dvh;
+    max-width: 10dvh;
+}
+.product-card h3 {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.product-card p {
+  font-size: 1.5rem;
+  color: #4b5563;
+}
+
+/* Precio destacado */
+.product-card p strong {
+  font-size: 1.2rem;
+  color: #16a34a;
+}

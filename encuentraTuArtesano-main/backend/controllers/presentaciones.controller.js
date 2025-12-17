@@ -7,6 +7,7 @@ export async function getPresentacion (req,res){
     const {artesanoId} = req.params;
     const presentacion = await presentacionesModel.obtenerPresentacion(artesanoId);
 
+   
     res.status(200).json({
       success:true,
       message: `Presentacion encontrada`,

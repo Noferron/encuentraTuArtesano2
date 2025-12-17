@@ -82,6 +82,7 @@ function crearProducto(){
 
         await cargarDatos(nombre,descripcion,imagenUrl,categoria,precio,stock,comprarUrl,activo,artesanoId);
         formulario.reset();
+        cargarProductos(artesanoId);
     })
 }
 
@@ -218,7 +219,7 @@ async function cargarPresentacion(artesanoId) {
     }
 }
 
-// Función para mostrar los productos 
+// Función para mostrar los presentaciones 
 
 async function mostrarArtesanos(lista){
     const contenedor = document.getElementById("artesanos");
@@ -274,11 +275,82 @@ async function mostrarArtesanos(lista){
 }
 
 
+//---------------GET productos--------------------------------------------------------
 
+async function cargarProductos(artesanoId) {
+    const token = obtenerToken();
+    if (!token) {
+        alert("❌ Error: Necesitas iniciar sesión para ver tu presentación.");
+        return;
+    }
+    try {
+        const respuesta = await fetch(`${URL_API}/productos/${artesanoId}`, {
+            method: "GET",
+            headers: { 
+                "Content-Type": "application/json",
+                "Authorization": `Bearer ${token}`
+            }
+        });
+
+        const datos = await respuesta.json();
+
+        if (respuesta.ok) {
+            // Aquí ya recibes SOLO la presentación del artesano autenticado
+            mostrarProductos(datos.data);
+        } else {
+            console.error("Error al cargar presentación:", datos.message);
+        }
+    } catch (error) {
+        console.error("Error de conexión:", error);
+        document.getElementById("artesanos").innerHTML = "<p>Error al conectar con la API.</p>";
+    }
+}
+
+
+// Funcion para mostrar productos 
+
+async function mostrarProductos(lista){
+    const contenedor = document.getElementById("productos");
+
+    // Creamos el HTML para cada producto
+    contenedor.innerHTML = lista.map(producto=> `
+        <div class="grid">
+            <div class="product-card">
+                
+                <h3>${producto.nombre} (ID: ${producto.id})</h3>
+                
+                ${producto.imagen_url ?`<a href="${producto.imagen_url}"> 
+                    <img src="${producto.imagen_url}" class="product-image" alt="${producto.nombre}">
+                </a>`: '<img src="../assets/sinImagen.png" class="product-image" alt="Producto sin producto">'}
+                
+                <p><strong>Estado: </strong>
+                    <span style="color: ${producto.activo ? 'green' : 'red'};">
+                        ${producto.activo ? '✅ Activo' : '❌ Inactivo'}
+                    </span>
+                </p>
+                <p><strong>Precio: </strong>${producto.precio}€</p>
+                <p><strong>Stock: </strong>${producto.stock}</p>
+                <p><strong>Categoría: </strong>${producto.categoria}</p>
+                
+                <h4>Enlace al producto en tu tienda:</h4>
+                <div class="enlaces-sociales">
+                    <a href="${producto.tiendaUrl}"><img class ="logo" src="../assets/tienda.jpg" title="tienda"></a>
+
+                </div>
+            </div>
+          
+        `).join ('');
+
+       /* document.querySelectorAll(".editar").forEach(boton => {
+    boton.addEventListener("click", () => editandoPresentacion(boton));
+});*/
+}
 
 document.addEventListener("DOMContentLoaded", () => {
     
     crearProducto();
     formularioPresentacion();
-  
+    cargarProductos(artesanoId);
+    cargarPresentacion(artesanoId);
+   
 });
