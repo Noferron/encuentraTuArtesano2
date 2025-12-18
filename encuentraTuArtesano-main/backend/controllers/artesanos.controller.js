@@ -30,24 +30,36 @@ export async function getArtesanos(req, res) {
 
 
 //----------POST----------------------------
-export async function crearPresentacion(req,res) {
-  try{
-          console.log("📋 Creando presentación...");
-  
-          const{nombre,descripcion,localizacion,categoria,instagramUrl,tiendaUrl,facebookUrl,comentariosUrl,logoUrl, activo,artesanoId}= req.body;
-  
-          const result = await artesanosModel.subirPresentacion(req.body);
-  
-          res.status(201).json ({
-              message: "Presentación creada correctamente",
-              artesanoId: result.insertId
-          });
-  
-      }
-      catch(error){
-          console.error(error);
-          res.status(500).json({message: "Error al crear la presentación"});
-      }
+export async function crearPresentacion(req, res) {
+  try {
+    const { artesanoId } = req.body;
+
+    // 1️⃣ Verificar si ya existe una presentación para este artesano
+    const presentacionExistente = await presentacionesModel.obtenerPresentacion(artesanoId);
+
+    if (presentacionExistente) {
+      return res.status(400).json({
+        success: false,
+        message: "❌ Solo puedes tener una presentación. Edita la existente."
+      });
+    }
+
+    // 2️⃣ Si no existe, crear la nueva
+    const nuevaPresentacion = await presentacionesModel.crearPresentacion(req.body);
+
+    res.status(201).json({
+      success: true,
+      message: "✅ Presentación creada correctamente",
+      data: nuevaPresentacion
+    });
+  } catch (error) {
+    console.error("Error al crear presentación:", error);
+    res.status(500).json({
+      success: false,
+      message: "Error interno del servidor al crear presentación",
+      error: error.message
+    });
+  }
 }
 
 //--------PUT----------------------------------

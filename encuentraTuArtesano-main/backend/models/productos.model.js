@@ -21,3 +21,15 @@ export async function obtenerProductos(artesanoId){
   );
   return result;
 }
+
+//-------------------PUT productos------------------------------------------------------------------------------------------------------------
+export async function modificarProducto(id,{nombre, descripcion, imagenUrl, categoria,precio,stock,comprarUrl,activo}) {
+   const [result] = await pool.query(
+    `UPDATE presentacion 
+     SET nombre=?, descripcion=?, imagen_url=?, categoria=?, precio=?, stock=?, comprar_url=?, activo=?
+     WHERE id = ?`,
+    [nombre, descripcion, imagenUrl, categoria, precio, stock, comprarUrl, activo, id]
+  );
+
+  return result;
+}

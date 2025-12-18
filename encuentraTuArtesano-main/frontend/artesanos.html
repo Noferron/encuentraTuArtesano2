@@ -68,13 +68,13 @@
                     </div>
                 </div>
                         
-                    <nav class="auth-nav" id="authNav">
+                   
+        </section>
+             <nav class="auth-nav" id="authNav">
                         <!-- 🔄 Este contenido se genera dinámicamente por JavaScript -->
                     </nav>
-        </section>
-            
-        <section id="presentacion">
-            <form id="formularioPresentacion">
+        <section  id="presentacion">
+            <form class="hidden" id="formularioPresentacion">
                 <label for="logo_url">Enlace de tu logo</label>
                 <input type="url" id="logo_url" placeholder="Sube un enlace de la imagen de tu logo de tu drive, web u otro sitio donde lo tengas subido">
                 <br>
@@ -110,8 +110,8 @@
         </section>
 
 
-        <section id="cargarDatos">
-            <form id="formulario">
+        <section  id="cargarDatos" >
+            <form class="hidden" id="formulario">
                 <label for="nombre">Nombre del producto</label>
                 <input type="text" id="nombre" required placeholder="nombre del producto">
                 <br>
@@ -141,7 +141,7 @@
         </section>
 
 
-        <p id="artesanos"></p>
+       <div id="activo?"> <p id="artesanos"></p></div>
         <p id="productos"></p>
     <script type="module" src="cargarBBDD.js"></script>
     <script type="module" src="login.js"></script>

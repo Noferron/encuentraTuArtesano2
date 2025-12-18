@@ -30,6 +30,8 @@ function cerrarSesion() {
 
   console.log('👋 Sesión cerrada');
   mostrarInterfaz();
+
+
 }
 
 // ⏪ Cargar sesión si ya estaba guardada en el navegador
@@ -101,7 +103,11 @@ async function registrarUsuario(nombre, email, password) {
 // Mostrar u ocultar secciones según si hay usuario o no
 function mostrarInterfaz() {
   const authSection = document.getElementById('authSection');
+  const presentacion = document.getElementById('presentacion');
+  const cargarDatos = document.getElementById('cargarDatos');
   const authNav     = document.getElementById('authNav'); // si lo tienes
+  const formulario = document.getElementById('formulario');
+  const formularioPresentacion = document.getElementById('formularioPresentacion')
 
   const logged = !!estado.usuario;
 
@@ -109,8 +115,10 @@ function mostrarInterfaz() {
   if (authSection) {
     if (logged) {
       authSection.classList.add('hidden');
+      
     } else {
       authSection.classList.remove('hidden');
+     
     }
   }
 
@@ -118,15 +126,27 @@ function mostrarInterfaz() {
   if (authNav) {
     if (logged) {
       authNav.innerHTML = `
-        <span class="user-name">👤 ${estado.usuario.nombre}</span>
+        <span class="user-name">👤 ${estado.usuario.nombre} </span>
         <button id="logoutButton" class="btn btn-outline">Cerrar sesión</button>
       `;
       document.getElementById('logoutButton')
         .addEventListener('click', cerrarSesion);
     } else {
-      authNav.innerHTML = `<span>Inicia sesión para comprar</span>`;
+      authNav.innerHTML = `<h1><span>Inicia sesión para crear tu escaparate</span></h1>`;
     }
   }
+   // Formularios 
+  if(cargarDatos && presentacion){
+    if(!logged){
+      formulario.classList.add('hidden');
+      formularioPresentacion.classList.add('hidden');
+    }
+    else{
+      formulario.classList.remove('hidden');
+      formularioPresentacion.classList.remove('hidden');
+    }
+  }
+
 }
 
 // Conectar los formularios con las funciones de arriba

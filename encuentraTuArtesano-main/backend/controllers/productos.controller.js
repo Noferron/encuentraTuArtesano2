@@ -45,3 +45,30 @@ export async function cargarProductos (req,res){
     
   }
 }
+
+//--------PUT----------------------------------
+
+export async function editarProducto(req, res) {
+  try {
+    
+    const id = parseInt(req.params.id); // viene de /artesanos/:id
+    const datos = req.body;
+    if (isNaN(id)) {
+            return res.status(400).json({ message: "ID de presentación no válido." });
+        }
+    console.log("✏️ Actualizando producto:", id, datos);
+
+    const result = await productosModel.actualizarProductos(id, datos);
+    
+    
+
+    res.status(200).json({
+      message: "Producto actualizado correctamente"
+    });
+
+  } catch (error) {
+    console.error("❌ Error:", error);
+    res.status(500).json({ message: "Error al actualizar el producto" });
+  }
+}
+

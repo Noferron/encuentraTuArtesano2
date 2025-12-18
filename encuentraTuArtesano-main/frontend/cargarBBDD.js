@@ -14,7 +14,7 @@ async function cargarDatos(nombre, descripcion, imagenUrl, categoria, precio, st
     
     const token = obtenerToken(); // <-- Obtener el token
     if (!token) {
-        alert("❌ Error: Necesitas iniciar sesión para crear productos.");
+        //alert("❌ Error: Necesitas iniciar sesión para crear productos.");
         return;
     }
 
@@ -42,7 +42,7 @@ async function crearPresentacion(nombre,descripcion,localizacion,categoria,insta
     
     const token = obtenerToken(); // <-- Obtener el token
     if (!token) {
-        alert("❌ Error: Necesitas iniciar sesión para crear una presentación.");
+        //alert("❌ Error: Necesitas iniciar sesión para crear una presentación.");
         return; // Detener la función si no hay token
     }
 
@@ -60,30 +60,6 @@ async function crearPresentacion(nombre,descripcion,localizacion,categoria,insta
     }catch (error){
         // ...
     }
-}
-function crearProducto(){
-    const formulario = document.getElementById("formulario");
-
-
-    formulario.addEventListener("submit", async (e)=>{ 
-        e.preventDefault();
-        const nombre = document.getElementById("nombre").value;
-        const descripcion = document.getElementById("descripcion").value;
-        const imagenUrl = document.getElementById("imagen_url").value;
-        const categoria = document.getElementById("categoria").value;
-        const precio = document.getElementById("precio").value;
-        const stock = document.getElementById("stock").value;
-        const comprarUrl = document.getElementById("comprar_url").value;
-        const activo = document.getElementById("activo").checked? 1 : 0;
-        
-        const user = JSON.parse(localStorage.getItem("user"));
-        const artesanoId = user?.id;
-
-
-        await cargarDatos(nombre,descripcion,imagenUrl,categoria,precio,stock,comprarUrl,activo,artesanoId);
-        formulario.reset();
-        cargarProductos(artesanoId);
-    })
 }
 
 function formularioPresentacion(){
@@ -189,11 +165,11 @@ async function actualizarPresentacion(id, datosActualizados) {
 }
 const user = JSON.parse(localStorage.getItem("user"));
     const artesanoId = user?.id;
-//--------------------Mostrar los datos y cómo se ven-------------------------------
+//--------------------Petición GET: Mostrar los datos y cómo se ven-------------------------------
 async function cargarPresentacion(artesanoId) {
     const token = obtenerToken();
     if (!token) {
-        alert("❌ Error: Necesitas iniciar sesión para ver tu presentación.");
+        //alert("❌ Error: Necesitas iniciar sesión para ver tu presentación.");
         return;
     }
     try {
@@ -251,6 +227,8 @@ async function mostrarArtesanos(lista){
                 ${presentacion.tiendaUrl ? `<a href="${presentacion.tiendaUrl}" target="_blank">🛒 Tienda</a>` : ''}
                 ${presentacion.comentariosUrl ? `<a href="${presentacion.comentariosUrl}" target="_blank">⭐ Comentarios</a>` : ''}
             </div>
+            
+            
             <button 
                 
                 class="editar"
@@ -270,17 +248,53 @@ async function mostrarArtesanos(lista){
         `).join ('');
 
         document.querySelectorAll(".editar").forEach(boton => {
-    boton.addEventListener("click", () => editandoPresentacion(boton));
-});
+            boton.addEventListener("click", () => editandoPresentacion(boton));
+        });
+       
 }
 
+
+
+//---------------POST productos--------------------------------------------------------
+function crearProducto(){
+    const formulario = document.getElementById("formulario");
+
+
+    formulario.addEventListener("submit", async (e)=>{ 
+        e.preventDefault();
+        const nombre = document.getElementById("nombre").value;
+        const descripcion = document.getElementById("descripcion").value;
+        const imagenUrl = document.getElementById("imagen_url").value;
+        const categoria = document.getElementById("categoria").value;
+        const precio = document.getElementById("precio").value;
+        const stock = document.getElementById("stock").value;
+        const comprarUrl = document.getElementById("comprar_url").value;
+        const activo = document.getElementById("activo").checked? 1 : 0;
+        
+        const user = JSON.parse(localStorage.getItem("user"));
+        const artesanoId = user?.id;
+
+        const datosEnvio = { nombre, descripcion, imagenUrl, categoria, precio, stock, comprarUrl, activo, artesanoId };
+
+        if(idEditando){
+            await editarProducto(idEditando,datosEnvio);
+            idEditando=null;
+        }
+        else{
+            await crearProducto(nombre,descripcion,imagenUrl,categoria,precio,stock,comprarUrl,activo,artesanoId);
+        }
+        await cargarDatos(nombre,descripcion,imagenUrl,categoria,precio,stock,comprarUrl,activo,artesanoId);
+        formulario.reset();
+        cargarProductos(artesanoId);
+    })
+}
 
 //---------------GET productos--------------------------------------------------------
 
 async function cargarProductos(artesanoId) {
     const token = obtenerToken();
     if (!token) {
-        alert("❌ Error: Necesitas iniciar sesión para ver tu presentación.");
+        // alert("❌ Error: Necesitas iniciar sesión para ver tus productos.");
         return;
     }
     try {
@@ -305,6 +319,64 @@ async function cargarProductos(artesanoId) {
         document.getElementById("artesanos").innerHTML = "<p>Error al conectar con la API.</p>";
     }
 }
+
+//--------------------PUT productos-------------------------------------------------------
+
+async function editarProducto(id, datosActualizados) {
+    
+    const token = obtenerToken(); // <-- Obtener el token
+    if (!token) {
+        alert("❌ Error: Necesitas iniciar sesión para actualizar.");
+        return;
+    }
+
+    try {
+        const respuesta = await fetch(`${URL_API}/artesanos/${id}`, {
+            method: "PUT",
+            headers: { 
+                "Content-Type": "application/json",
+                // 🔑 CLAVE: Añadir el header Authorization con el token.
+                'Authorization': `Bearer ${token}` 
+            },
+             body: JSON.stringify(datosActualizados)
+            });
+        // ... (El resto del código es correcto)
+         } catch (error) {
+// ...
+ }
+}
+
+const nombreProd = document.getElementById("nombre");
+const descripcionProd = document.getElementById("descripcion");
+const imagenUrlProd = document.getElementById("imagen_url");
+const categoriaProd = document.getElementById("categoria");
+const precioProd = document.getElementById("precio");
+const stockProd = document.getElementById("stock");
+const comprarUrlProd = document.getElementById("comprar_url");
+const activoProd = document.getElementById("activo");
+
+
+async function editandoProducto(elementoBoton) {
+  const datos = elementoBoton.dataset;
+  console.log("Dataset del botón:", datos);
+
+  nombreProd.value        = datos.nombrevalor || "";
+  descripcionProd.value   = datos.descripcionvalor || "";
+  imagenUrlProd.value     = datos.imagenurlvalor || "";
+  categoriaProd.value     = datos.categoriavalor || "";
+  precioProd.value        = datos.preciovalor || "";
+  stockProd.value         = datos.stockvalor || "";
+  comprarUrlProd.value    = datos.comprarurlvalor || "";
+
+  activoProd.checked = datos.activovalor === "true" || datos.activovalor === "1";
+
+  idEditando = Number(datos.idvalor);
+
+  document.getElementById("formulario").scrollIntoView({ behavior: 'smooth' });
+}
+
+
+
 
 
 // Funcion para mostrar productos 
@@ -334,16 +406,28 @@ async function mostrarProductos(lista){
                 
                 <h4>Enlace al producto en tu tienda:</h4>
                 <div class="enlaces-sociales">
-                    <a href="${producto.tiendaUrl}"><img class ="logo" src="../assets/tienda.jpg" title="tienda"></a>
+                    <a href="${producto.comprar_url}"><img class ="logo" src="../assets/tienda.jpg" title="tienda"></a>
+                 <button 
+
+                class="editarProducto"
+                data-idvalor="${producto.id}"
+                data-nombrevalor="${producto.nombre || ''}"
+                data-descripcionvalor="${producto.descripcion || ''}"
+                data-imagenurlvalor="${producto.imagen_url || ''}"
+                data-categoriavalor="${producto.categoria || ''}"
+                data-preciovalor="${producto.precio || ''}"
+                data-stockvalor="${producto.stock || ''}"
+                data-comprarurlvalor="${producto.comprar_url || ''}"
+                >✏ Editar producto </button>
 
                 </div>
             </div>
           
         `).join ('');
 
-       /* document.querySelectorAll(".editar").forEach(boton => {
-    boton.addEventListener("click", () => editandoPresentacion(boton));
-});*/
+       document.querySelectorAll(".editarProducto").forEach(boton => {
+            boton.addEventListener("click", () => editandoProducto(boton));   
+        });
 }
 
 document.addEventListener("DOMContentLoaded", () => {
