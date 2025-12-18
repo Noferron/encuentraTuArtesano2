@@ -381,12 +381,15 @@ async function editandoProducto(elementoBoton) {
 
 // Funcion para mostrar productos 
 
+
 async function mostrarProductos(lista){
     const contenedor = document.getElementById("productos");
 
+  
     // Creamos el HTML para cada producto
     contenedor.innerHTML = lista.map(producto=> `
         <div class="grid">
+           
             <div class="product-card">
                 
                 <h3>${producto.nombre} (ID: ${producto.id})</h3>
@@ -425,9 +428,11 @@ async function mostrarProductos(lista){
           
         `).join ('');
 
-       document.querySelectorAll(".editarProducto").forEach(boton => {
+        document.querySelectorAll(".editarProducto").forEach(boton => {
             boton.addEventListener("click", () => editandoProducto(boton));   
         });
+
+       
 }
 
 document.addEventListener("DOMContentLoaded", () => {
